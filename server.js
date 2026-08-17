@@ -3,10 +3,16 @@ import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import http from "http";
+import dns from "dns";
 import { Server } from "socket.io";
 
 //  LOAD ENV
 dotenv.config();
+
+// The local network's default DNS server refuses SRV queries (needed to
+// resolve mongodb+srv:// hosts), even though the OS resolver handles them
+// fine. Point Node's resolver at public DNS so the SRV lookup succeeds.
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 //  IMPORT MODELS
 import Message from "./models/message.js";
@@ -25,6 +31,8 @@ import routeAdmin from "./routes/routeAdmin.js";
 import viewRoutes from "./routes/viewRoutes.js";
 import shortlistRoutes from "./routes/shortlistRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
+import blogRoutes from "./routes/blogRoutes.js";
+import storyRoutes from "./routes/storyRoutes.js";
 import { maintenanceMode } from "./middleware/maintenanceMode.js";
 
 //  CREATE APP + SERVER
@@ -126,6 +134,8 @@ app.use("/api/views", viewRoutes);
 app.use("/api/admin", routeAdmin);
 app.use("/api/shortlist", shortlistRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/blogs", blogRoutes);
+app.use("/api/stories", storyRoutes);
 //  CONNECT DB
 mongoose
   .connect(process.env.MONGO_URL)
