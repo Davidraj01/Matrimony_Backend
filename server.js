@@ -44,6 +44,7 @@ const ALLOWED_ORIGINS = [
   "https://mony.bazhilgroups.in",
   "http://localhost:5173",
   "https://matrimony-client-psi.vercel.app",
+  "https://royalmatrimony.org",
   "https://www.royalmatrimony.org"
 ];
 
