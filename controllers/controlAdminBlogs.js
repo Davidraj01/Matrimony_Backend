@@ -1,5 +1,23 @@
 // controllers/controlAdminBlogs.js
+import sanitizeHtml from "sanitize-html";
 import Blog from "../models/Blog.js";
+
+// Mirrors what the admin TipTap editor (src/components/admin/RichTextEditor.jsx
+// in the client) can actually produce. Sanitizing here too — not just in the
+// browser — means a stored post stays safe even if it was written by
+// something other than that editor (a direct API call, a future import, etc).
+const sanitizeBody = (html) =>
+  sanitizeHtml(html, {
+    allowedTags: [
+      "p", "br", "strong", "b", "em", "i", "u", "a",
+      "h2", "h3", "h4", "ul", "ol", "li", "blockquote",
+      "code", "pre", "hr",
+    ],
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+    },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+  });
 
 const slugify = (title) =>
   title
@@ -53,7 +71,7 @@ export const createBlog = async (req, res) => {
     const blog = await Blog.create({
       title,
       slug,
-      body,
+      body: sanitizeBody(body),
       coverImage,
       tags: parseTags(tags),
       status: status === "published" ? "published" : "draft",
@@ -75,7 +93,7 @@ export const updateBlog = async (req, res) => {
     if (title) {
       updates.title = title;
     }
-    if (body) updates.body = body;
+    if (body) updates.body = sanitizeBody(body);
     if (tags !== undefined) updates.tags = parseTags(tags);
     if (status && ["draft", "published"].includes(status)) updates.status = status;
     if (req.file) updates.coverImage = `/${req.file.path.replace(/\\/g, "/")}`;
