@@ -99,7 +99,7 @@ router.post(
 );
 
 router.get("/settings", protect, checkAdmin, fetchSettings);
-router.put("/settings", protect, checkAdmin, updateSettings);
+router.put("/settings", protect, checkAdmin, upload.single("logo"), updateSettings);
 router.put("/me", protect, checkAdmin, updateMyAccount);
 
 export default router;

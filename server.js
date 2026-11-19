@@ -34,6 +34,7 @@ import reportRoutes from "./routes/reportRoutes.js";
 import blogRoutes from "./routes/blogRoutes.js";
 import storyRoutes from "./routes/storyRoutes.js";
 import sitemapRoutes from "./routes/sitemapRoutes.js";
+import settingsRoutes from "./routes/settingsRoutes.js";
 import { maintenanceMode } from "./middleware/maintenanceMode.js";
 
 //  CREATE APP + SERVER
@@ -41,13 +42,18 @@ const app = express();
 const server = http.createServer(app);
 
 //  MIDDLEWARE
-const ALLOWED_ORIGINS = [
-  "https://mony.bazhilgroups.in",
-  "http://localhost:5173",
-  "https://matrimony-client-psi.vercel.app",
-  "https://royalmatrimony.org",
-  "https://www.royalmatrimony.org"
-];
+// Each white-label deployment lists its own frontend domain(s) here via
+// ALLOWED_ORIGINS in .env (comma-separated) — these defaults only exist so
+// the Royal Matrimony deployment keeps working if that var isn't set.
+const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean)
+  : [
+      "https://mony.bazhilgroups.in",
+      "http://localhost:5173",
+      "https://matrimony-client-psi.vercel.app",
+      "https://royalmatrimony.org",
+      "https://www.royalmatrimony.org",
+    ];
 
 app.use(
   cors({
@@ -139,6 +145,7 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/blogs", blogRoutes);
 app.use("/api/stories", storyRoutes);
 app.use("/api/sitemap.xml", sitemapRoutes);
+app.use("/api/settings", settingsRoutes);
 //  CONNECT DB
 mongoose
   .connect(process.env.MONGO_URL)
