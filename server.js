@@ -35,6 +35,7 @@ import blogRoutes from "./routes/blogRoutes.js";
 import storyRoutes from "./routes/storyRoutes.js";
 import sitemapRoutes from "./routes/sitemapRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
+import pushRoutes from "./routes/pushRoutes.js";
 import { maintenanceMode } from "./middleware/maintenanceMode.js";
 
 //  CREATE APP + SERVER
@@ -146,6 +147,7 @@ app.use("/api/blogs", blogRoutes);
 app.use("/api/stories", storyRoutes);
 app.use("/api/sitemap.xml", sitemapRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api/push", pushRoutes);
 //  CONNECT DB
 mongoose
   .connect(process.env.MONGO_URL)

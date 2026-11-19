@@ -1,10 +1,12 @@
 // controllers/controlAdminNotifications.js
 // Notifications are stored as in-app announcement records targeted at a
-// user segment. There's no email/SMS gateway wired up in this codebase yet,
-// so "sending" means persisting the announcement + the segment size at the
-// time it was sent — delivery integration is a later addition.
+// user segment, and also delivered as real browser push notifications (see
+// utils/webPush.js) to whichever of those users have push enabled — there's
+// still no email/SMS gateway wired up for this, just push + the in-app
+// record below.
 import Notification from "../models/Notification.js";
 import User from "../models/User.js";
+import { sendPushToUsers } from "../utils/webPush.js";
 
 const audienceQuery = (audience) => {
   if (audience === "premium") return { isPremium: true };
@@ -34,17 +36,19 @@ export const sendNotification = async (req, res) => {
       return res.status(400).json({ message: "Invalid audience" });
     }
 
-    const recipientCount = await User.countDocuments(audienceQuery(audience));
+    const recipientIds = await User.find(audienceQuery(audience)).distinct("_id");
 
     const notification = await Notification.create({
       title,
       message,
       audience,
-      recipientCount,
+      recipientCount: recipientIds.length,
       createdBy: req.user._id,
     });
 
-    res.json(notification);
+    const { sent } = await sendPushToUsers(recipientIds, { title, body: message });
+
+    res.json({ ...notification.toObject(), pushSent: sent });
   } catch (err) {
     console.error("SEND NOTIFICATION ERROR:", err);
     res.status(500).json({ message: "Failed to send notification" });
@@ -62,17 +66,25 @@ export const sendExpiryReminders = async (req, res) => {
       premiumExpires: { $gte: new Date(), $lte: in7Days },
     };
 
-    const recipientCount = await User.countDocuments(query);
+    const recipientIds = await User.find(query).distinct("_id");
+    const title = "Premium expiring soon";
+    const message = "Your premium membership expires within 7 days — renew to keep your benefits.";
 
     const notification = await Notification.create({
-      title: "Premium expiring soon",
-      message: "Your premium membership expires within 7 days — renew to keep your benefits.",
+      title,
+      message,
       audience: "expiring",
-      recipientCount,
+      recipientCount: recipientIds.length,
       createdBy: req.user._id,
     });
 
-    res.json(notification);
+    const { sent } = await sendPushToUsers(recipientIds, {
+      title,
+      body: message,
+      url: "/plans",
+    });
+
+    res.json({ ...notification.toObject(), pushSent: sent });
   } catch (err) {
     console.error("EXPIRY REMINDER ERROR:", err);
     res.status(500).json({ message: "Failed to send expiry reminders" });
