@@ -53,6 +53,15 @@ const settingSchema = new mongoose.Schema(
       // so existing tracking keeps working unchanged.
       gaId: { type: String, default: "G-STQXS698N0" },
     },
+    // "" on either field means "use the site's built-in default stack" —
+    // nothing loads or changes until an admin actually picks a font. See
+    // src/utils/fonts.js (client) for the curated list these values must
+    // come from, and BrandContext.jsx for how the Google Font + CSS
+    // variable get applied.
+    theme: {
+      headingFont: { type: String, default: "" },
+      bodyFont: { type: String, default: "" },
+    },
     // Same idea as payment, for OTP SMS: a buyer of this app might already
     // have a Twilio or MSG91 account instead of Fast2SMS, so the provider
     // itself is a choice, not just its credentials. See utils/sendSms.js.

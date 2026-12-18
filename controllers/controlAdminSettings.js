@@ -34,6 +34,8 @@ const BRANDING_TEXT_FIELDS = [
 
 const SEO_TEXT_FIELDS = ["metaTitle", "metaDescription", "metaKeywords", "gaId"];
 
+const THEME_TEXT_FIELDS = ["headingFont", "bodyFont"];
+
 // Flat form-field name -> nested Settings path, since multipart/form-data
 // can't carry a nested object the way a JSON body could.
 const PAYMENT_FIELD_MAP = {
@@ -72,6 +74,9 @@ export const updateSettings = async (req, res) => {
     for (const field of SEO_TEXT_FIELDS) {
       if (req.body[field] !== undefined) settings.seo[field] = req.body[field];
     }
+    for (const field of THEME_TEXT_FIELDS) {
+      if (req.body[field] !== undefined) settings.theme[field] = req.body[field];
+    }
     for (const [field, [group, key, type]] of Object.entries(PAYMENT_FIELD_MAP)) {
       if (req.body[field] === undefined) continue;
       settings.payment[group][key] =
@@ -96,6 +101,7 @@ export const updateSettings = async (req, res) => {
 
     settings.markModified("branding");
     settings.markModified("seo");
+    settings.markModified("theme");
     settings.markModified("payment");
     settings.markModified("sms");
     await settings.save();
@@ -112,7 +118,7 @@ export const fetchPublicBranding = async (req, res) => {
   try {
     const settings = await getOrCreateSettings();
     res.set("Cache-Control", "public, max-age=300, s-maxage=300");
-    res.json({ branding: settings.branding, seo: settings.seo });
+    res.json({ branding: settings.branding, seo: settings.seo, theme: settings.theme });
   } catch (err) {
     console.error("FETCH PUBLIC BRANDING ERROR:", err);
     res.status(500).json({ message: "Failed to load branding" });
