@@ -53,6 +53,57 @@ const settingSchema = new mongoose.Schema(
       // so existing tracking keeps working unchanged.
       gaId: { type: String, default: "G-STQXS698N0" },
     },
+    // Same idea as payment, for OTP SMS: a buyer of this app might already
+    // have a Twilio or MSG91 account instead of Fast2SMS, so the provider
+    // itself is a choice, not just its credentials. See utils/sendSms.js.
+    sms: {
+      provider: { type: String, enum: ["fast2sms", "twilio", "msg91"], default: "fast2sms" },
+      fast2sms: {
+        apiKey: { type: String, default: "" },
+      },
+      twilio: {
+        accountSid: { type: String, default: "" },
+        authToken: { type: String, default: "" },
+        fromNumber: { type: String, default: "" },
+      },
+      msg91: {
+        authKey: { type: String, default: "" },
+        senderId: { type: String, default: "" },
+        templateId: { type: String, default: "" },
+      },
+    },
+    // Lets an admin run this business's payments without anyone ever
+    // touching code: Razorpay keys live here (not just .env) so a new owner
+    // can plug in their own Razorpay account from Settings, and QR/bank
+    // transfer are manual-proof methods for anyone who doesn't want a
+    // payment gateway at all. See controllers/paymentController.js and
+    // controllers/controlAdminBilling.js for how each is used.
+    payment: {
+      razorpay: {
+        enabled: { type: Boolean, default: true },
+        keyId: { type: String, default: "" },
+        keySecret: { type: String, default: "" },
+      },
+      qr: {
+        enabled: { type: Boolean, default: false },
+        image: { type: String, default: "" },
+        instructions: {
+          type: String,
+          default: "Scan the QR code to pay, then enter the UTR/reference number below.",
+        },
+      },
+      bank: {
+        enabled: { type: Boolean, default: false },
+        accountName: { type: String, default: "" },
+        accountNumber: { type: String, default: "" },
+        ifsc: { type: String, default: "" },
+        bankName: { type: String, default: "" },
+        instructions: {
+          type: String,
+          default: "Transfer to the account above, then enter the transaction reference below.",
+        },
+      },
+    },
   },
   { timestamps: true },
 );

@@ -1,7 +1,7 @@
-import axios from "axios";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import User from "../models/User.js";
+import { sendOtpSms } from "../utils/sendSms.js";
 
 // =========================================
 // 🔢 GENERATE OTP
@@ -81,29 +81,19 @@ export const sendOTP = async (req, res) => {
     }
 
     // =========================================
-    // 📲 SEND SMS (PRODUCTION)
+    // 📲 SEND SMS (PRODUCTION) — via whichever provider is configured in
+    // Settings > SMS/OTP (defaults to Fast2SMS; see utils/sendSms.js)
     // =========================================
-    const smsRes = await axios.post(
-      "https://www.fast2sms.com/dev/bulkV2",
-      {
-        route: "q",
-        message: `Your OTP to register in ${process.env.BRAND_NAME || "Royal Matrimony"} is ${otp}`,
-        language: "english",
-        numbers: phone,
-      },
-      {
-        headers: {
-          authorization: process.env.FAST2SMS_API_KEY,
-          "Content-Type": "application/json",
-        },
-      },
-    );
-    console.log("FAST2SMS RESPONSE:", smsRes.data);
-    // ✅ SMS FAILED
-    if (!smsRes.data.return) {
+    try {
+      await sendOtpSms(
+        phone,
+        `Your OTP to register in ${process.env.BRAND_NAME || "Royal Matrimony"} is ${otp}`,
+      );
+    } catch (smsErr) {
+      console.error("SMS SEND ERROR:", smsErr.response?.data || smsErr.message);
       return res.status(500).json({
         message: "SMS sending failed",
-        error: smsRes.data.message || "Unknown Fast2SMS error",
+        error: smsErr.message || "Unknown SMS gateway error",
       });
     }
 

@@ -9,7 +9,12 @@ import {
   fetchUserFull,
   fetchDashboard,
 } from "../controllers/controlAdmin.js";
-import { fetchBilling, refundBilling } from "../controllers/controlAdminBilling.js";
+import {
+  fetchBilling,
+  refundBilling,
+  approveBilling,
+  rejectBilling,
+} from "../controllers/controlAdminBilling.js";
 import {
   fetchAllProfiles,
   fetchOneProfile,
@@ -64,6 +69,8 @@ router.get("/user/:id", protect, checkAdmin, fetchUserFull);
 
 router.get("/billing", protect, checkAdmin, fetchBilling);
 router.post("/billing/:id/refund", protect, checkAdmin, refundBilling);
+router.post("/billing/:id/approve", protect, checkAdmin, approveBilling);
+router.post("/billing/:id/reject", protect, checkAdmin, rejectBilling);
 router.get("/dashboard", protect, checkAdmin, fetchDashboard);
 
 router.get("/profiles", protect, checkAdmin, fetchAllProfiles);
@@ -99,7 +106,16 @@ router.post(
 );
 
 router.get("/settings", protect, checkAdmin, fetchSettings);
-router.put("/settings", protect, checkAdmin, upload.single("logo"), updateSettings);
+router.put(
+  "/settings",
+  protect,
+  checkAdmin,
+  upload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "qrImage", maxCount: 1 },
+  ]),
+  updateSettings,
+);
 router.put("/me", protect, checkAdmin, updateMyAccount);
 
 export default router;

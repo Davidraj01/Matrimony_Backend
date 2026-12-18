@@ -34,6 +34,32 @@ const BRANDING_TEXT_FIELDS = [
 
 const SEO_TEXT_FIELDS = ["metaTitle", "metaDescription", "metaKeywords", "gaId"];
 
+// Flat form-field name -> nested Settings path, since multipart/form-data
+// can't carry a nested object the way a JSON body could.
+const PAYMENT_FIELD_MAP = {
+  razorpayEnabled: ["razorpay", "enabled", "bool"],
+  razorpayKeyId: ["razorpay", "keyId", "string"],
+  razorpayKeySecret: ["razorpay", "keySecret", "string"],
+  qrEnabled: ["qr", "enabled", "bool"],
+  qrInstructions: ["qr", "instructions", "string"],
+  bankEnabled: ["bank", "enabled", "bool"],
+  bankAccountName: ["bank", "accountName", "string"],
+  bankAccountNumber: ["bank", "accountNumber", "string"],
+  bankIfsc: ["bank", "ifsc", "string"],
+  bankName: ["bank", "bankName", "string"],
+  bankInstructions: ["bank", "instructions", "string"],
+};
+
+const SMS_FIELD_MAP = {
+  fast2smsApiKey: ["fast2sms", "apiKey"],
+  twilioAccountSid: ["twilio", "accountSid"],
+  twilioAuthToken: ["twilio", "authToken"],
+  twilioFromNumber: ["twilio", "fromNumber"],
+  msg91AuthKey: ["msg91", "authKey"],
+  msg91SenderId: ["msg91", "senderId"],
+  msg91TemplateId: ["msg91", "templateId"],
+};
+
 export const updateSettings = async (req, res) => {
   try {
     const settings = await getOrCreateSettings();
@@ -46,11 +72,32 @@ export const updateSettings = async (req, res) => {
     for (const field of SEO_TEXT_FIELDS) {
       if (req.body[field] !== undefined) settings.seo[field] = req.body[field];
     }
-    if (req.file) {
-      settings.branding.logo = `/${req.file.path.replace(/\\/g, "/")}`;
+    for (const [field, [group, key, type]] of Object.entries(PAYMENT_FIELD_MAP)) {
+      if (req.body[field] === undefined) continue;
+      settings.payment[group][key] =
+        type === "bool" ? req.body[field] === "true" || req.body[field] === true : req.body[field];
     }
+
+    if (req.body.smsProvider !== undefined) {
+      settings.sms.provider = req.body.smsProvider;
+    }
+    for (const [field, [group, key]] of Object.entries(SMS_FIELD_MAP)) {
+      if (req.body[field] !== undefined) settings.sms[group][key] = req.body[field];
+    }
+
+    const logoFile = req.files?.logo?.[0];
+    if (logoFile) {
+      settings.branding.logo = `/${logoFile.path.replace(/\\/g, "/")}`;
+    }
+    const qrFile = req.files?.qrImage?.[0];
+    if (qrFile) {
+      settings.payment.qr.image = `/${qrFile.path.replace(/\\/g, "/")}`;
+    }
+
     settings.markModified("branding");
     settings.markModified("seo");
+    settings.markModified("payment");
+    settings.markModified("sms");
     await settings.save();
     res.json(settings);
   } catch (err) {
