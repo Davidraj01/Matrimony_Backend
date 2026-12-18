@@ -52,6 +52,54 @@ const settingSchema = new mongoose.Schema(
       // without a redeploy. Defaults to Royal Matrimony's real current id
       // so existing tracking keeps working unchanged.
       gaId: { type: String, default: "G-STQXS698N0" },
+      // Additional analytics/tracking pixels, all optional. Each is loaded
+      // dynamically on the client only if set — see BrandContext.jsx.
+      gtmId: { type: String, default: "" },
+      fbPixelId: { type: String, default: "" },
+      clarityId: { type: String, default: "" },
+
+      // Open Graph / social share preview — separate from branding.logo
+      // since a marketing team often wants a wider, text-free image for
+      // link previews rather than the square nav logo.
+      ogImage: { type: String, default: "" },
+      twitterHandle: { type: String, default: "" },
+
+      // Search-engine / platform site-verification meta tag content —
+      // each renders as <meta name="X-site-verification" content="..."/>.
+      // Defaults to Royal Matrimony's real, already-verified Google code so
+      // that verification doesn't silently break by introducing this field.
+      googleSiteVerification: {
+        type: String,
+        default: "WRxNQpcFRHDgbFu6bg3VvZXlci5jZ5Qcehb7UrM9NAk",
+      },
+      bingSiteVerification: { type: String, default: "" },
+      facebookDomainVerification: { type: String, default: "" },
+      pinterestVerification: { type: String, default: "" },
+
+      // Full robots.txt content, served by GET /api/robots.txt — replaces
+      // the old static public/robots.txt file so a marketing team can
+      // change crawl rules without a code change. Default mirrors what
+      // that static file used to contain.
+      robotsTxt: {
+        type: String,
+        default: `User-agent: *
+Allow: /
+Allow: /blog
+Allow: /blog/
+Allow: /success-stories
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /matches
+Disallow: /profile
+Disallow: /user/
+Disallow: /received
+Disallow: /sent
+Disallow: /shortlist
+Disallow: /chat/
+Disallow: /views
+Disallow: /reset-password
+Disallow: /mobileverify`,
+      },
     },
     // "" on either field means "use the site's built-in default stack" —
     // nothing loads or changes until an admin actually picks a font. See

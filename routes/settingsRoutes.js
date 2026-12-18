@@ -1,5 +1,5 @@
 import express from "express";
-import { fetchPublicBranding } from "../controllers/controlAdminSettings.js";
+import { fetchPublicBranding, getRobotsTxt } from "../controllers/controlAdminSettings.js";
 
 const router = express.Router();
 
@@ -8,3 +8,5 @@ const router = express.Router();
 router.get("/", fetchPublicBranding);
 
 export default router;
+export const robotsRouter = express.Router();
+robotsRouter.get("/", getRobotsTxt);

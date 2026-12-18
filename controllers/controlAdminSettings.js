@@ -32,7 +32,21 @@ const BRANDING_TEXT_FIELDS = [
   "workingHours",
 ];
 
-const SEO_TEXT_FIELDS = ["metaTitle", "metaDescription", "metaKeywords", "gaId"];
+const SEO_TEXT_FIELDS = [
+  "metaTitle",
+  "metaDescription",
+  "metaKeywords",
+  "gaId",
+  "gtmId",
+  "fbPixelId",
+  "clarityId",
+  "twitterHandle",
+  "googleSiteVerification",
+  "bingSiteVerification",
+  "facebookDomainVerification",
+  "pinterestVerification",
+  "robotsTxt",
+];
 
 const THEME_TEXT_FIELDS = ["headingFont", "bodyFont"];
 
@@ -98,6 +112,10 @@ export const updateSettings = async (req, res) => {
     if (qrFile) {
       settings.payment.qr.image = `/${qrFile.path.replace(/\\/g, "/")}`;
     }
+    const ogImageFile = req.files?.ogImage?.[0];
+    if (ogImageFile) {
+      settings.seo.ogImage = `/${ogImageFile.path.replace(/\\/g, "/")}`;
+    }
 
     settings.markModified("branding");
     settings.markModified("seo");
@@ -122,6 +140,23 @@ export const fetchPublicBranding = async (req, res) => {
   } catch (err) {
     console.error("FETCH PUBLIC BRANDING ERROR:", err);
     res.status(500).json({ message: "Failed to load branding" });
+  }
+};
+
+// Public, no auth — serves the admin's edited robots.txt (Settings > SEO)
+// instead of a static file, same reasoning as the dynamic sitemap: a
+// marketing team can change crawl rules without a code change or redeploy.
+export const getRobotsTxt = async (req, res) => {
+  try {
+    const settings = await getOrCreateSettings();
+    const siteUrl = (process.env.SITE_URL || "https://www.royalmatrimony.org").replace(/\/+$/, "");
+    const body = `${settings.seo.robotsTxt}\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
+    res.set("Content-Type", "text/plain; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=300, s-maxage=300");
+    res.send(body);
+  } catch (err) {
+    console.error("ROBOTS TXT ERROR:", err);
+    res.status(500).send("User-agent: *\nDisallow:");
   }
 };
 

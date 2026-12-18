@@ -35,7 +35,7 @@ import reportRoutes from "./routes/reportRoutes.js";
 import blogRoutes from "./routes/blogRoutes.js";
 import storyRoutes from "./routes/storyRoutes.js";
 import sitemapRoutes from "./routes/sitemapRoutes.js";
-import settingsRoutes from "./routes/settingsRoutes.js";
+import settingsRoutes, { robotsRouter } from "./routes/settingsRoutes.js";
 import pushRoutes from "./routes/pushRoutes.js";
 import { maintenanceMode } from "./middleware/maintenanceMode.js";
 
@@ -149,6 +149,7 @@ app.use("/api/blogs", blogRoutes);
 app.use("/api/stories", storyRoutes);
 app.use("/api/sitemap.xml", sitemapRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api/robots.txt", robotsRouter);
 app.use("/api/push", pushRoutes);
 //  CONNECT DB
 mongoose

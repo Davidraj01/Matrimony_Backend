@@ -113,6 +113,7 @@ router.put(
   upload.fields([
     { name: "logo", maxCount: 1 },
     { name: "qrImage", maxCount: 1 },
+    { name: "ogImage", maxCount: 1 },
   ]),
   updateSettings,
 );
