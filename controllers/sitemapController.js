@@ -1,8 +1,10 @@
 import Blog from "../models/Blog.js";
 
-// "/" and /plans are left out on purpose: both are still behind login on the
-// client, so crawlers would just be redirected to /login.
+// /plans is left out on purpose: it's still behind login on the client, so
+// crawlers would just be redirected to /login. "/" is now a real public
+// landing page (see src/pages/Landing.jsx) and gets the top priority.
 const STATIC_PAGES = [
+  { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/register", changefreq: "monthly", priority: "0.9" },
   { path: "/blog", changefreq: "weekly", priority: "0.8" },
   { path: "/success-stories", changefreq: "weekly", priority: "0.7" },
